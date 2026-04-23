@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FatecHub</title>
+    <!-- Modern Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Biblioteca MSAL.js para integração com Microsoft -->
+    <script type="text/javascript" src="https://alcdn.msauth.net/browser/2.37.0/js/msal-browser.min.js"></script>
+</head>
+<body>
+    <!-- Login Section -->
+    <div id="login-section" class="screen active">
+        <div class="login-container glass-panel">
+            <div class="logo">
+                <div class="logo-fatechub">Fatec<span class="hub">Hub</span></div>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email-input" placeholder="Digite seu e-mail institucional" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password-input" placeholder="Senha" required>
+                </div>
+                <button type="submit" class="btn-primary">Entrar <i class="fas fa-arrow-right"></i></button>
+            </form>
+
+            <div class="separator">
+                <span>ou</span>
+            </div>
+
+            <button type="button" id="btn-microsoft-login" class="btn-microsoft">
+                <i class="fab fa-microsoft"></i> Entrar com Conta Institucional
+            </button>
+
+            <p class="hint">Dica: Use e-mail contendo "professor" para acesso de docente (Ex: professor@fatec.sp.gov.br).</p>
+        </div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="screen">
+        <nav class="sidebar glass-panel">
+            <div class="logo">
+                <div class="logo-fatechub">Fatec<span class="hub">Hub</span></div>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-target="home"><i class="fas fa-home"></i> Início</li>
+                <li data-target="courses"><i class="fas fa-graduation-cap"></i> Notas</li>
+                <li data-target="attendance"><i class="fas fa-user-check"></i> Faltas</li>
+                <li data-target="activities"><i class="fas fa-tasks"></i> Atividades</li>
+                <li data-target="calendar"><i class="fas fa-calendar-alt"></i> Calendário</li>
+                <li data-target="schedule"><i class="fas fa-clock"></i> Horário das Aulas</li>
+                <li data-target="mural"><i class="fas fa-chalkboard"></i> Mural de Avisos</li>
+                <li data-target="teams"><i class="fab fa-microsoft" style="color: #7b83eb;"></i> Teams</li>
+            </ul>
+            <div class="user-profile">
+                <img src="https://ui-avatars.com/api/?name=Aluno+Teste&background=random" alt="Perfil">
+                <div>
+                    <h4>Aluno</h4>
+                    <p>RA: <span id="display-ra">000000</span></p>
+                </div>
+                <button id="logout-btn" title="Sair"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-header">
+                <h2>Olá, Bem-vindo! <span class="wave">👋</span></h2>
+                <div class="header-actions">
+                    <button class="icon-btn"><i class="fas fa-bell"></i></button>
+                    <button class="icon-btn" id="mobile-menu-btn" style="display: none;"><i class="fas fa-bars"></i></button>
+                </div>
+            </header>
+
+            <div class="content-sections">
+                <section id="home" class="content-section active">
+                    <div class="glass-panel profile-details-card" style="margin-bottom: 30px;">
+                        <div class="profile-header-info">
+                            <h3 id="student-name">NOME DO ALUNO</h3>
+                            <span class="badge success">Em Curso</span>
+                        </div>
+                        <div class="profile-grid">
+                            <div class="profile-stat"><span>RA:</span> <strong id="student-ra">0000000000000</strong></div>
+                            <div class="profile-stat"><span>Usuário:</span> <strong id="student-user">00000000000</strong></div>
+                            <div class="profile-stat" style="grid-column: 1 / -1;"><span>Unidade:</span> <strong>Faculdade de Tecnologia de Itaquaquecetuba</strong></div>
+                            <div class="profile-stat" style="grid-column: 1 / -1;"><span>Curso:</span> <strong>Tecnologia em Gestão da Tecnologia da Informação</strong></div>
+                            <div class="profile-stat"><span>Turno:</span> <strong>Manhã</strong></div>
+                            <div class="profile-stat"><span>Semestre Atual:</span> <strong>2</strong></div>
+                        </div>
+                        
+                        <div class="profile-metrics">
+                            <div class="metric-box">
+                                <span>PP <i class="fas fa-info-circle" title="(1) Percentual de Progressão: Fração da carga horária já cumprida."></i></span>
+                                <strong>11.90%</strong>
+                            </div>
+                            <div class="metric-box">
+                                <span>PR <i class="fas fa-info-circle" title="(2) Percentual de Rendimento: Média acumulada das notas."></i></span>
+                                <strong>7.13</strong>
+                            </div>
+                            <div class="metric-box">
+                                <span>PPI <i class="fas fa-info-circle" title="(3) Percentual de Progressão de Intercâmbio."></i></span>
+                                <strong>14.28%</strong>
+                            </div>
+                            <div class="metric-box">
+                                <span>Cursados <i class="fas fa-info-circle" title="(7) Semestres cursados descontando trancamentos."></i></span>
+                                <strong>1</strong>
+                            </div>
+                            <div class="metric-box" style="grid-column: 1 / -1;">
+                                <span>Prazo de Conclusão (Semestres) <i class="fas fa-info-circle" title="(5 e 6) Prazos máximo e mínimo para formatura."></i></span>
+                                <strong>Mínimo: 6 | Máximo: 10</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2-col">
+                        <div class="glass-panel summary-card">
+                            <h3><i class="fas fa-book-open"></i> Cursos Ativos</h3>
+                            <div class="stats">4</div>
+                        </div>
+                        <div class="glass-panel summary-card">
+                            <h3><i class="fas fa-tasks"></i> Atividades Pendentes</h3>
+                            <div class="stats text-warning" id="pending-activities-count">0</div>
+                        </div>
+                    </div>
+
+                    <h3 class="section-title">Aulas de Hoje</h3>
+                    <div class="timeline glass-panel">
+                        <div class="timeline-item">
+                            <div class="time">08:00</div>
+                            <div class="details">
+                                <h4>Algoritmos</h4>
+                                <p>Sala 204 - Prof. Silva</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time">10:00</div>
+                            <div class="details">
+                                <h4>Gestão de Sistemas Operacionais</h4>
+                                <p>Laboratório 3 - Prof. Costa</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Cursos -->
+                <!-- Consulta de Notas (Cursos) -->
+                <section id="courses" class="content-section">
+                    <h3 class="section-title">Consulta de notas do semestre</h3>
+                    <div class="grades-grid">
+                        <div class="grade-card">
+                            <span class="course-code">IGS001</span>
+                            <span class="course-name">Gestão de Sistemas Operacionais</span>
+                            <span class="professor-name">ALMIR VICENTE DA COSTA</span>
+                        </div>
+                        <div class="grade-card">
+                            <span class="course-code">IHW001</span>
+                            <span class="course-name">Laboratório de Hardware</span>
+                            <span class="professor-name">CASSIO RICARDO FARES RIEDO</span>
+                        </div>
+                        <div class="grade-card">
+                            <span class="course-code">ILP100</span>
+                            <span class="course-name">Linguagens de Programação</span>
+                            <span class="professor-name">EVERTON GRACIANO MACEDO</span>
+                        </div>
+                        <div class="grade-card">
+                            <span class="course-code">IMP651</span>
+                            <span class="course-name">Modelagem de Processos</span>
+                            <span class="professor-name">ROGERIO BONETTE KLEPA</span>
+                        </div>
+                        <div class="grade-card">
+                            <span class="course-code">LIN200</span>
+                            <span class="course-name">Inglês II</span>
+                            <span class="professor-name">ANA CLAUDIA POZO GRIECCO</span>
+                        </div>
+                        <div class="grade-card">
+                            <span class="course-code">MMF001</span>
+                            <span class="course-name">Matemática Financeira</span>
+                            <span class="professor-name">EDITH DAMIANA ULLOA ANGULO</span>
+                        </div>
+                        <div class="grade-card">
+                            <span class="course-code">MPT004</span>
+                            <span class="course-name">Metodologia da Pesquisa Científico-tecnológica</span>
+                            <span class="professor-name">SONIA REGINA MARTINS GONCALVES</span>
+                        </div>
+                        <div class="grade-card">
+                            <span class="course-code">TAA001</span>
+                            <span class="course-name">Atividades Acadêmico-científico-culturais I</span>
+                            <span class="professor-name">EVERTON GRACIANO MACEDO</span>
+                        </div>
+                        <div class="grade-card">
+                            <span class="course-code">TAA002</span>
+                            <span class="course-name">Atividades Acadêmico-científico-culturais II</span>
+                            <span class="professor-name">EVERTON GRACIANO MACEDO</span>
+                        </div>
+                        <div class="grade-card">
+                            <span class="course-code">TGI101</span>
+                            <span class="course-name">Projeto Interdisciplinar I (Modelagem de Processos - AAP)</span>
+                            <span class="professor-name">ROGERIO BONETTE KLEPA</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Detalhes do Curso (Avaliações) -->
+                <section id="course-details" class="content-section">
+                    <div class="details-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                        <button id="btn-voltar-notas" class="btn-secondary btn-sm" style="background: transparent; color: var(--primary); border: none; font-size: 1rem; padding: 0; cursor: pointer;"><i class="fas fa-chevron-left"></i> Voltar</button>
+                        <div class="details-title-right" style="text-align: right;">
+                            <button class="btn-primary btn-sm professor-only" id="btn-lancar-notas" style="display: none;"><i class="fas fa-edit"></i> Lançar Notas</button>
+                            <h3 style="margin: 0; font-size: 1rem; color: var(--text-main);">Consulta notas</h3>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">Sistema de avaliação do docente</span>
+                        </div>
+                    </div>
+                    
+                    <div class="course-banner" style="background-color: #637177; color: white; padding: 20px; border-radius: 4px;">
+                        <span id="detail-course-code" style="font-size: 0.8rem; font-weight: 700; display: block; opacity: 0.9;"></span>
+                        <h2 id="detail-course-name" style="font-size: 1.2rem; font-weight: 600; margin-top: 5px; margin-bottom: 5px;"></h2>
+                        <span id="detail-course-prof" style="font-size: 0.75rem; text-transform: uppercase; opacity: 0.8;"></span>
+                    </div>
+                    
+                    <div class="course-evaluations" style="background: rgba(255, 255, 255, 0.02); padding: 20px; border-radius: 4px; margin-top: 5px; border: 1px solid var(--glass-border);">
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">Este é o sistema de avaliação proposto pelo docente da disciplina de sua turma.</p>
+                        
+                        <div class="eval-grid" style="display: flex; flex-wrap: wrap; gap: 15px;">
+                            <div class="eval-box" style="flex: 1; min-width: 250px; border: 1px solid var(--glass-border); padding: 15px; border-radius: 4px; background: rgba(0,0,0,0.1);">
+                                <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+                                    <span style="font-weight: 600; width: 80px; color: var(--text-muted); font-size: 0.85rem;">Avaliação:</span>
+                                    <span style="font-size: 0.9rem;">B1-Avaliação B1</span>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <span style="font-weight: 600; width: 80px; color: var(--text-muted); font-size: 0.85rem;">Peso:</span>
+                                    <span style="font-size: 0.9rem;">1</span>
+                                </div>
+                            </div>
+                            
+                            <div class="eval-box" style="flex: 1; min-width: 250px; border: 1px solid var(--glass-border); padding: 15px; border-radius: 4px; background: rgba(0,0,0,0.1);">
+                                <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+                                    <span style="font-weight: 600; width: 80px; color: var(--text-muted); font-size: 0.85rem;">Avaliação:</span>
+                                    <span style="font-size: 0.9rem;">B2-Avaliação B2</span>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <span style="font-weight: 600; width: 80px; color: var(--text-muted); font-size: 0.85rem;">Peso:</span>
+                                    <span style="font-size: 0.9rem;">1</span>
+                                </div>
+                            </div>
+                            
+                            <div class="eval-box" style="flex: 1; min-width: 250px; border: 1px solid var(--glass-border); padding: 15px; border-radius: 4px; background: rgba(0,0,0,0.1); flex-basis: 100%;">
+                                <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+                                    <span style="font-weight: 600; width: 80px; color: var(--text-muted); font-size: 0.85rem;">Avaliação:</span>
+                                    <span style="font-size: 0.9rem;">Reavaliação</span>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <span style="font-weight: 600; width: 80px; color: var(--text-muted); font-size: 0.85rem;">Peso:</span>
+                                    <span style="font-size: 0.9rem;">1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Atividades -->
+                <section id="activities" class="content-section">
+                    <div class="mural-header">
+                        <h3 class="section-title">Atividades</h3>
+                        <button class="btn-primary btn-sm professor-only" id="btn-nova-atividade" style="margin-bottom: 15px; display: none;"><i class="fas fa-plus"></i> Nova Atividade (Professor)</button>
+                    </div>
+
+                    <div class="new-post-form glass-panel hidden" id="atividade-form">
+                        <input type="text" id="atividade-titulo" placeholder="Título da Atividade (Ex: Lista de Exercícios BD)" class="form-input" style="width: 100%; margin-bottom: 10px; padding: 10px; border-radius: 4px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+                        <input type="date" id="atividade-data" class="form-input" style="width: 100%; margin-bottom: 15px; padding: 10px; border-radius: 4px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: #fff;">
+                        <div class="form-actions">
+                            <button class="btn-secondary btn-sm" id="btn-cancelar-atividade">Cancelar</button>
+                            <button class="btn-primary btn-sm" id="btn-postar-atividade">Adicionar Atividade</button>
+                        </div>
+                    </div>
+
+                    <div class="activities-list glass-panel" id="activities-list">
+                        <div class="empty-state" id="no-activities-msg" style="text-align: center; padding: 20px; color: var(--text-muted);">
+                            Nenhuma atividade cadastrada no momento.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Calendário -->
+                <section id="calendar" class="content-section">
+                    <h3 class="section-title">Calendário Acadêmico</h3>
+                    <div class="calendar-wrapper glass-panel">
+                        <div class="calendar-header">
+                            <button id="btn-prev-month"><i class="fas fa-chevron-left"></i></button>
+                            <h4 id="calendar-month-year">Fevereiro 2026</h4>
+                            <button id="btn-next-month"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                        <div class="calendar-grid">
+                            <div class="day-name">Dom</div><div class="day-name">Seg</div><div class="day-name">Ter</div>
+                            <div class="day-name">Qua</div><div class="day-name">Qui</div><div class="day-name">Sex</div><div class="day-name">Sáb</div>
+                            <div id="calendar-days-container" style="display: contents;">
+                                <!-- Days will be injected here by JS -->
+                            </div>
+                        </div>
+                        <div class="upcoming-events" style="margin-top: 20px;">
+                            <h5><i class="fas fa-flag-checkered"></i> Datas Importantes - <span id="calendar-event-month-title">Fevereiro 2026</span></h5>
+                            <ul id="calendar-events-list" style="max-height: 250px; overflow-y: auto; padding-right: 10px;">
+                                <!-- Events will be injected here by JS -->
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Horário -->
+                <section id="schedule" class="content-section">
+                    <h3 class="section-title">Horário das Aulas</h3>
+                    <div class="schedule-container">
+                        <!-- Segunda-Feira -->
+                        <div class="schedule-day glass-panel">
+                            <h4>Segunda-Feira</h4>
+                            <div class="schedule-item">
+                                <div class="time">06:10 - 07:50</div>
+                                <div class="details">
+                                    <h5>Atividades Acadêmico-científico-culturais I</h5>
+                                    <p>Prof. Everton Graciano Macedo</p>
+                                </div>
+                            </div>
+                            <div class="schedule-item">
+                                <div class="time">08:00 - 11:40</div>
+                                <div class="details">
+                                    <h5>Modelagem de Processos</h5>
+                                    <p>Prof. Rogerio Bonette Klepa</p>
+                                </div>
+                            </div>
+                            <div class="schedule-item">
+                                <div class="time">13:00 - 16:40</div>
+                                <div class="details">
+                                    <h5>Projeto Interdisciplinar I</h5>
+                                    <p>Prof. Rogerio Bonette Klepa</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terça-Feira -->
+                        <div class="schedule-day glass-panel">
+                            <h4>Terça-Feira</h4>
+                            <div class="schedule-item">
+                                <div class="time">06:10 - 07:50</div>
+                                <div class="details">
+                                    <h5>Atividades Acadêmico-científico-culturais II</h5>
+                                    <p>Prof. Everton Graciano Macedo</p>
+                                </div>
+                            </div>
+                            <div class="schedule-item">
+                                <div class="time">08:00 - 11:40</div>
+                                <div class="details">
+                                    <h5>Gestão de Sistemas Operacionais</h5>
+                                    <p>Prof. Almir Vicente da Costa</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quarta-Feira -->
+                        <div class="schedule-day glass-panel">
+                            <h4>Quarta-Feira</h4>
+                            <div class="schedule-item">
+                                <div class="time">08:00 - 09:40</div>
+                                <div class="details">
+                                    <h5>Metodologia da Pesquisa Científico-tecnológica</h5>
+                                    <p>Profa. Sonia Regina Martins Goncalves</p>
+                                </div>
+                            </div>
+                            <div class="schedule-item">
+                                <div class="time">10:00 - 11:40</div>
+                                <div class="details">
+                                    <h5>Inglês II</h5>
+                                    <p>Profa. Ana Claudia Pozo Griecco</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quinta-Feira -->
+                        <div class="schedule-day glass-panel">
+                            <h4>Quinta-Feira</h4>
+                            <div class="schedule-item">
+                                <div class="time">08:00 - 09:40</div>
+                                <div class="details">
+                                    <h5>Laboratório de Hardware</h5>
+                                    <p>Prof. Cassio Ricardo Fares Riedo</p>
+                                </div>
+                            </div>
+                            <div class="schedule-item">
+                                <div class="time">10:00 - 11:40</div>
+                                <div class="details">
+                                    <h5>Matemática Financeira</h5>
+                                    <p>Profa. Edith Damiana Ulloa Angulo</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sexta-Feira -->
+                        <div class="schedule-day glass-panel">
+                            <h4>Sexta-Feira</h4>
+                            <div class="schedule-item">
+                                <div class="time">08:00 - 11:40</div>
+                                <div class="details">
+                                    <h5>Linguagens de Programação</h5>
+                                    <p>Prof. Everton Graciano Macedo</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mural -->
+                <section id="mural" class="content-section">
+                    <div class="mural-header">
+                        <h3 class="section-title">Mural de Avisos</h3>
+                        <button class="btn-primary btn-sm professor-only" id="btn-novo-aviso" style="display: none;"><i class="fas fa-plus"></i> Novo Aviso</button>
+                    </div>
+                    
+                    <div class="new-post-form glass-panel hidden" id="post-form">
+                        <textarea placeholder="Escreva seu aviso, pergunta ou comunicado aqui..." id="aviso-text"></textarea>
+                        <div class="form-actions">
+                            <button class="btn-secondary btn-sm" id="btn-cancelar">Cancelar</button>
+                            <button class="btn-primary btn-sm" id="btn-postar">Postar no Mural</button>
+                        </div>
+                    </div>
+
+                    <div class="mural-feed" id="mural-feed">
+                        <div class="empty-state" id="no-mural-msg" style="text-align: center; padding: 20px; color: var(--text-muted); background: rgba(255,255,255,0.05); border-radius: 4px; border: 1px solid var(--glass-border);">
+                            Nenhum aviso no momento.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Faltas -->
+                <section id="attendance" class="content-section">
+                    <div class="mural-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 class="section-title" style="margin: 0;">Controle de Frequência</h3>
+                        <button class="btn-primary btn-sm professor-only" id="btn-lancar-frequencia" style="display: none;"><i class="fas fa-check-double"></i> Lançar Frequência</button>
+                    </div>
+                    
+                    <div class="grades-grid" id="attendance-list">
+                        <!-- 1. Gestão de Sistemas Operacionais -->
+                        <div class="grade-card" style="cursor: default;">
+                            <span class="course-code">IGS001</span>
+                            <span class="course-name" style="margin-bottom: 0;">Gestão de Sistemas Operacionais</span>
+                            <span class="professor-name">ALMIR VICENTE DA COSTA</span>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Aulas Dadas: 20</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Faltas: 0</span>
+                                </div>
+                                <span style="font-size: 1rem; color: var(--success); font-weight: bold;">100%</span>
+                            </div>
+                        </div>
+
+                        <!-- 2. Laboratório de Hardware -->
+                        <div class="grade-card" style="cursor: default;">
+                            <span class="course-code">IHW001</span>
+                            <span class="course-name" style="margin-bottom: 0;">Laboratório de Hardware</span>
+                            <span class="professor-name">CASSIO RICARDO FARES RIEDO</span>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Aulas Dadas: 20</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Faltas: 2</span>
+                                </div>
+                                <span style="font-size: 1rem; color: var(--success); font-weight: bold;">90%</span>
+                            </div>
+                        </div>
+
+                        <!-- 3. Linguagens de Programação -->
+                        <div class="grade-card" style="cursor: default;">
+                            <span class="course-code">ILP100</span>
+                            <span class="course-name" style="margin-bottom: 0;">Linguagens de Programação</span>
+                            <span class="professor-name">EVERTON GRACIANO MACEDO</span>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Aulas Dadas: 40</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Faltas: 8</span>
+                                </div>
+                                <span style="font-size: 1rem; color: var(--warning); font-weight: bold;">80%</span>
+                            </div>
+                        </div>
+
+                        <!-- 4. Modelagem de Processos -->
+                        <div class="grade-card" style="cursor: default;">
+                            <span class="course-code">IMP651</span>
+                            <span class="course-name" style="margin-bottom: 0;">Modelagem de Processos</span>
+                            <span class="professor-name">ROGERIO BONETTE KLEPA</span>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Aulas Dadas: 40</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Faltas: 0</span>
+                                </div>
+                                <span style="font-size: 1rem; color: var(--success); font-weight: bold;">100%</span>
+                            </div>
+                        </div>
+
+                        <!-- 5. Inglês II -->
+                        <div class="grade-card" style="cursor: default;">
+                            <span class="course-code">LIN200</span>
+                            <span class="course-name" style="margin-bottom: 0;">Inglês II</span>
+                            <span class="professor-name">ANA CLAUDIA POZO GRIECCO</span>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Aulas Dadas: 20</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Faltas: 6</span>
+                                </div>
+                                <span style="font-size: 1rem; color: var(--danger); font-weight: bold;">70%</span>
+                            </div>
+                        </div>
+
+                        <!-- 6. Matemática Financeira -->
+                        <div class="grade-card" style="cursor: default;">
+                            <span class="course-code">MMF001</span>
+                            <span class="course-name" style="margin-bottom: 0;">Matemática Financeira</span>
+                            <span class="professor-name">EDITH DAMIANA ULLOA ANGULO</span>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Aulas Dadas: 40</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Faltas: 4</span>
+                                </div>
+                                <span style="font-size: 1rem; color: var(--success); font-weight: bold;">90%</span>
+                            </div>
+                        </div>
+
+                        <!-- 7. Metodologia -->
+                        <div class="grade-card" style="cursor: default;">
+                            <span class="course-code">MPT004</span>
+                            <span class="course-name" style="margin-bottom: 0;">Metodologia da Pesquisa Científico-tecnológica</span>
+                            <span class="professor-name">SONIA REGINA MARTINS GONCALVES</span>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Aulas Dadas: 20</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Faltas: 0</span>
+                                </div>
+                                <span style="font-size: 1rem; color: var(--success); font-weight: bold;">100%</span>
+                            </div>
+                        </div>
+
+                        <!-- 8. Atividades Culturais I -->
+                        <div class="grade-card" style="cursor: default;">
+                            <span class="course-code">TAA001</span>
+                            <span class="course-name" style="margin-bottom: 0;">Atividades Acadêmico-científico-culturais I</span>
+                            <span class="professor-name">EVERTON GRACIANO MACEDO</span>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Aulas Dadas: 20</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Faltas: 0</span>
+                                </div>
+                                <span style="font-size: 1rem; color: var(--success); font-weight: bold;">100%</span>
+                            </div>
+                        </div>
+
+                        <!-- 9. Atividades Culturais II -->
+                        <div class="grade-card" style="cursor: default;">
+                            <span class="course-code">TAA002</span>
+                            <span class="course-name" style="margin-bottom: 0;">Atividades Acadêmico-científico-culturais II</span>
+                            <span class="professor-name">EVERTON GRACIANO MACEDO</span>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Aulas Dadas: 20</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Faltas: 2</span>
+                                </div>
+                                <span style="font-size: 1rem; color: var(--success); font-weight: bold;">90%</span>
+                            </div>
+                        </div>
+
+                        <!-- 10. Projeto Interdisciplinar I -->
+                        <div class="grade-card" style="cursor: default;">
+                            <span class="course-code">TGI101</span>
+                            <span class="course-name" style="margin-bottom: 0;">Projeto Interdisciplinar I (Modelagem de Processos)</span>
+                            <span class="professor-name">ROGERIO BONETTE KLEPA</span>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 4px;">
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Aulas Dadas: 40</span>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">Faltas: 0</span>
+                                </div>
+                                <span style="font-size: 1rem; color: var(--success); font-weight: bold;">100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Teams Simulator -->
+                <section id="teams" class="content-section">
+                    <div class="mural-header" style="margin-bottom: 5px;">
+                        <h3 class="section-title">Microsoft Teams <span style="font-size: 0.8rem; font-weight: 300; opacity: 0.7;">(Ambiente Integrado)</span></h3>
+                    </div>
+                    
+                    <div class="teams-container">
+                        <!-- Lateral Menu do Teams -->
+                        <div class="teams-sidebar">
+                            <div class="teams-tab active" data-tab="teams-atividade">
+                                <i class="fas fa-bell"></i>
+                                <span>Atividade</span>
+                            </div>
+                            <div class="teams-tab" data-tab="teams-chat">
+                                <i class="fas fa-comment-alt"></i>
+                                <span>Chat</span>
+                            </div>
+                            <div class="teams-tab" data-tab="teams-equipes">
+                                <i class="fas fa-users"></i>
+                                <span>Equipes</span>
+                            </div>
+                            <div class="teams-tab" data-tab="teams-trabalhos">
+                                <i class="fas fa-briefcase"></i>
+                                <span>Trabalhos</span>
+                            </div>
+                            <div class="teams-tab" data-tab="teams-calendario">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Calendário</span>
+                            </div>
+                            <div class="teams-tab" data-tab="teams-mais">
+                                <i class="fas fa-ellipsis-h"></i>
+                                <span>Mais</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Conteúdo do Teams -->
+                        <div class="teams-content">
+                            <!-- Atividade -->
+                            <div id="teams-atividade" class="teams-pane active">
+                                <h4 style="margin-bottom: 20px;">Feed de Atividades</h4>
+                                <div class="activity-item" style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #7b83eb;">
+                                    <strong>Prof. Rogerio Bonette Klepa</strong> mencionou a equipe <em>Projeto Interdisciplinar I</em>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">"Pessoal, o documento de requisitos do Projeto precisa ser enviado até sexta-feira."</p>
+                                </div>
+                                <div class="activity-item" style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #7b83eb;">
+                                    <strong>Nova tarefa postada</strong> em <em>Linguagens de Programação</em>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">Lista de Exercícios 3 - Estruturas de Repetição</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Chat -->
+                            <div id="teams-chat" class="teams-pane">
+                                <div class="chat-window">
+                                    <h4 style="margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">Chat Geral - Turma GTI 1º Semestre</h4>
+                                    <div class="chat-messages">
+                                        <div class="message-bubble" style="align-self: flex-start;">
+                                            <strong>Ana Silva:</strong> Alguém conseguiu resolver o exercício 4 de LP?
+                                        </div>
+                                        <div class="message-bubble" style="align-self: flex-start;">
+                                            <strong>Carlos Mendes:</strong> Ainda não, tá dando erro de compilação aqui.
+                                        </div>
+                                        <div class="message-bubble mine">
+                                            <strong>Você:</strong> Vou mandar a minha resolução no nosso grupo!
+                                        </div>
+                                    </div>
+                                    <div class="chat-input-area">
+                                        <input type="text" placeholder="Digite uma nova mensagem...">
+                                        <button class="btn-primary btn-sm" style="background-color: #7b83eb; border-color: #7b83eb;"><i class="fas fa-paper-plane"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Equipes -->
+                            <div id="teams-equipes" class="teams-pane">
+                                <h4 style="margin-bottom: 20px;">Suas Equipes (Matérias)</h4>
+                                <div class="ms-apps-grid">
+                                    <div class="ms-app-card" style="background: #4B53BC; border: none; color: white;">
+                                        <div style="font-size: 1.5rem; font-weight: bold; margin-bottom: 10px;">IGS</div>
+                                        <span style="font-size: 0.8rem;">Gestão de SO</span>
+                                    </div>
+                                    <div class="ms-app-card" style="background: #D83B01; border: none; color: white;">
+                                        <div style="font-size: 1.5rem; font-weight: bold; margin-bottom: 10px;">ILP</div>
+                                        <span style="font-size: 0.8rem;">Ling. Programação</span>
+                                    </div>
+                                    <div class="ms-app-card" style="background: #0078D4; border: none; color: white;">
+                                        <div style="font-size: 1.5rem; font-weight: bold; margin-bottom: 10px;">IMP</div>
+                                        <span style="font-size: 0.8rem;">Mod. Processos</span>
+                                    </div>
+                                    <div class="ms-app-card" style="background: #107C41; border: none; color: white;">
+                                        <div style="font-size: 1.5rem; font-weight: bold; margin-bottom: 10px;">MMF</div>
+                                        <span style="font-size: 0.8rem;">Mat. Financeira</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Trabalhos -->
+                            <div id="teams-trabalhos" class="teams-pane">
+                                <h4 style="margin-bottom: 20px;">Trabalhos Atribuídos</h4>
+                                <div style="display: flex; gap: 15px; margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">
+                                    <span style="color: #7b83eb; font-weight: bold; border-bottom: 2px solid #7b83eb; padding-bottom: 5px;">Pendentes (2)</span>
+                                    <span style="color: var(--text-muted); cursor: pointer;">Concluídos</span>
+                                </div>
+                                <div class="activity-item" style="border-left: 3px solid var(--danger); background: rgba(255,255,255,0.05); padding: 15px; margin-bottom: 10px;">
+                                    <h5>Documento de Requisitos (IMP651)</h5>
+                                    <span style="font-size: 0.8rem; color: var(--danger);">Vence amanhã às 23:59</span>
+                                </div>
+                                <div class="activity-item" style="border-left: 3px solid var(--warning); background: rgba(255,255,255,0.05); padding: 15px; margin-bottom: 10px;">
+                                    <h5>Lista de Exercícios 3 (ILP100)</h5>
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">Vence em 4 dias</span>
+                                </div>
+                            </div>
+
+                            <!-- Calendário -->
+                            <div id="teams-calendario" class="teams-pane">
+                                <h4 style="margin-bottom: 20px;">Semana de Entregas</h4>
+                                <div style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 15px;">
+                                    <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span style="width: 100px; color: var(--text-muted);">Segunda</span>
+                                        <span style="flex: 1; text-align: left;"></span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span style="width: 100px; color: var(--text-muted);">Terça</span>
+                                        <span style="flex: 1; text-align: left;"></span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(123, 131, 235, 0.2);">
+                                        <span style="width: 100px; font-weight: bold; color: #7b83eb;">Quarta (Hoje)</span>
+                                        <span style="flex: 1; text-align: left;">Aula Prática - ILP100</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span style="width: 100px; color: var(--text-muted);">Quinta</span>
+                                        <span style="flex: 1; text-align: left;"></span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span style="width: 100px; color: var(--danger); font-weight: bold;">Sexta</span>
+                                        <span style="flex: 1; text-align: left; color: var(--danger); font-weight: bold;">[23:59] Entrega: Documento de Requisitos</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mais -->
+                            <div id="teams-mais" class="teams-pane">
+                                <h4 style="margin-bottom: 20px;">Aplicativos Conectados</h4>
+                                <div class="ms-apps-grid">
+                                    <div class="ms-app-card">
+                                        <i class="fas fa-file-word" style="font-size: 2.5rem; color: #2B579A; margin-bottom: 10px;"></i>
+                                        <div style="font-weight: 500;">Word</div>
+                                    </div>
+                                    <div class="ms-app-card">
+                                        <i class="fas fa-file-excel" style="font-size: 2.5rem; color: #217346; margin-bottom: 10px;"></i>
+                                        <div style="font-weight: 500;">Excel</div>
+                                    </div>
+                                    <div class="ms-app-card">
+                                        <i class="fas fa-file-powerpoint" style="font-size: 2.5rem; color: #B7472A; margin-bottom: 10px;"></i>
+                                        <div style="font-weight: 500;">PowerPoint</div>
+                                    </div>
+                                    <div class="ms-app-card">
+                                        <i class="fas fa-book" style="font-size: 2.5rem; color: #7719AA; margin-bottom: 10px;"></i>
+                                        <div style="font-weight: 500;">OneNote</div>
+                                    </div>
+                                    <div class="ms-app-card">
+                                        <i class="fas fa-cloud" style="font-size: 2.5rem; color: #0078D4; margin-bottom: 10px;"></i>
+                                        <div style="font-weight: 500;">OneDrive</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
